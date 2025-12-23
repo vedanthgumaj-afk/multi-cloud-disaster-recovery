@@ -1,0 +1,95 @@
+---
+# AWS S3 Backup Storage Location
+apiVersion: velero.io/v1
+kind: BackupStorageLocation
+metadata:
+  name: aws-primary
+  namespace: velero
+  labels:
+    provider: aws
+    region: us-east-1
+spec:
+  provider: aws
+  objectStorage:
+    bucket: multi-cloud-dr-primary-backup-production
+    prefix: velero
+  config:
+    region: us-east-1
+    s3ForcePathStyle: "false"
+    serverSideEncryption: AES256
+  credential:
+    name: cloud-credentials
+    key: cloud
+  default: true
+
+---
+# AWS S3 Secondary Backup Storage Location
+apiVersion: velero.io/v1
+kind: BackupStorageLocation
+metadata:
+  name: aws-secondary
+  namespace: velero
+  labels:
+    provider: aws
+    region: us-west-2
+spec:
+  provider: aws
+  objectStorage:
+    bucket: multi-cloud-dr-secondary-backup-production
+    prefix: velero
+  config:
+    region: us-west-2
+    s3ForcePathStyle: "false"
+    serverSideEncryption: AES256
+  credential:
+    name: cloud-credentials
+    key: cloud
+  default: false
+
+---
+# Azure Blob Storage Location
+apiVersion: velero.io/v1
+kind: BackupStorageLocation
+metadata:
+  name: azure-primary
+  namespace: velero
+  labels:
+    provider: azure
+    region: eastus
+spec:
+  provider: azure
+  objectStorage:
+    bucket: backups
+    prefix: velero
+  config:
+    resourceGroup: multi-cloud-dr-primary-rg
+    storageAccount: multiclouddrprimaryprod
+    storageAccountKeyEnvVar: AZURE_STORAGE_ACCOUNT_ACCESS_KEY
+  credential:
+    name: azure-credentials
+    key: cloud
+  default: false
+
+---
+# Long-term Archive Storage Location (Glacier/Archive)
+apiVersion: velero.io/v1
+kind: BackupStorageLocation
+metadata:
+  name: long-term
+  namespace: velero
+  labels:
+    provider: aws
+    storage-class: glacier
+spec:
+  provider: aws
+  objectStorage:
+    bucket: multi-cloud-dr-archive-backup-production
+    prefix: velero-archive
+  config:
+    region: us-east-1
+    s3ForcePathStyle: "false"
+    serverSideEncryption: AES256
+  credential:
+    name: cloud-credentials
+    key: cloud
+  default: false

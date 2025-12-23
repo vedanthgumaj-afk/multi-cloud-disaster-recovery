@@ -1,0 +1,53 @@
+# Project Configuration
+project_name = "multi-cloud-dr"
+environment  = "production"
+
+# AWS Regions
+primary_region   = "us-east-1"
+secondary_region = "us-west-2"
+
+# Alert Configuration
+alert_email = "devops@example.com"
+
+# Backup Retention
+backup_retention_days = 365
+
+# RTO/RPO Configuration
+rto_minutes = 15
+rpo_minutes = 5
+
+# Enable Encryption
+enable_kms_encryption = true
+
+# Lifecycle Rules
+lifecycle_rules = [
+  {
+    id                      = "transition-to-ia"
+    enabled                 = true
+    transition_days         = 30
+    transition_storage_class = "STANDARD_IA"
+    expiration_days         = 0
+  },
+  {
+    id                      = "transition-to-glacier"
+    enabled                 = true
+    transition_days         = 90
+    transition_storage_class = "GLACIER"
+    expiration_days         = 0
+  },
+  {
+    id                      = "expire-old-backups"
+    enabled                 = true
+    transition_days         = 0
+    transition_storage_class = ""
+    expiration_days         = 365
+  }
+]
+
+# Additional Tags
+tags = {
+  Team        = "DevOps"
+  CostCenter  = "Infrastructure"
+  Compliance  = "HIPAA"
+  Owner       = "Platform Team"
+}

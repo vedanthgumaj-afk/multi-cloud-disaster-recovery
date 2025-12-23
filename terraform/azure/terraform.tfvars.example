@@ -1,0 +1,50 @@
+# Project Configuration
+project_name = "multi-cloud-dr"
+environment  = "production"
+
+# Azure Regions
+primary_region   = "eastus"
+secondary_region = "westus2"
+
+# Alert Configuration
+alert_email = "devops@example.com"
+
+# Backup Retention
+backup_retention_days      = 365
+soft_delete_retention_days = 30
+
+# Lifecycle Rules
+lifecycle_rules = [
+  {
+    name                       = "tier-to-cool"
+    enabled                    = true
+    prefix_match               = ["backups/"]
+    tier_to_cool_after_days    = 30
+    tier_to_archive_after_days = 0
+    delete_after_days          = 0
+  },
+  {
+    name                       = "tier-to-archive"
+    enabled                    = true
+    prefix_match               = ["backups/"]
+    tier_to_cool_after_days    = 0
+    tier_to_archive_after_days = 90
+    delete_after_days          = 0
+  },
+  {
+    name                       = "delete-old-backups"
+    enabled                    = true
+    prefix_match               = ["backups/"]
+    tier_to_cool_after_days    = 0
+    tier_to_archive_after_days = 0
+    delete_after_days          = 365
+  }
+]
+
+# Additional Tags
+tags = {
+  Team        = "DevOps"
+  CostCenter  = "Infrastructure"
+  Compliance  = "HIPAA"
+  Owner       = "Platform Team"
+}

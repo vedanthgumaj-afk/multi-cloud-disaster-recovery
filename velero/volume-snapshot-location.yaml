@@ -1,0 +1,52 @@
+---
+# AWS EBS Volume Snapshot Location
+apiVersion: velero.io/v1
+kind: VolumeSnapshotLocation
+metadata:
+  name: aws-ebs-us-east-1
+  namespace: velero
+  labels:
+    provider: aws
+spec:
+  provider: aws
+  config:
+    region: us-east-1
+  credential:
+    name: cloud-credentials
+    key: cloud
+
+---
+# AWS EBS Volume Snapshot Location (Secondary Region)
+apiVersion: velero.io/v1
+kind: VolumeSnapshotLocation
+metadata:
+  name: aws-ebs-us-west-2
+  namespace: velero
+  labels:
+    provider: aws
+spec:
+  provider: aws
+  config:
+    region: us-west-2
+  credential:
+    name: cloud-credentials
+    key: cloud
+
+---
+# Azure Disk Snapshot Location
+apiVersion: velero.io/v1
+kind: VolumeSnapshotLocation
+metadata:
+  name: azure-disk-eastus
+  namespace: velero
+  labels:
+    provider: azure
+spec:
+  provider: azure
+  config:
+    apiTimeout: 5m
+    resourceGroup: multi-cloud-dr-primary-rg
+    incremental: "true"
+  credential:
+    name: azure-credentials
+    key: cloud

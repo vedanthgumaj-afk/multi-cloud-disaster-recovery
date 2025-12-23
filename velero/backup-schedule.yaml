@@ -1,0 +1,102 @@
+---
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: daily-full-backup
+  namespace: velero
+  labels:
+    backup-type: full
+    managed-by: multi-cloud-dr
+spec:
+  schedule: "0 2 * * *"  # Daily at 2 AM UTC
+  template:
+    metadata:
+      labels:
+        backup-type: full
+    includedNamespaces:
+    - "*"
+    excludedNamespaces:
+    - kube-system
+    - kube-public
+    - kube-node-lease
+    includeClusterResources: true
+    snapshotVolumes: true
+    ttl: 720h  # 30 days
+    storageLocation: default
+    volumeSnapshotLocations:
+    - default
+    defaultVolumesToRestic: false
+    hooks:
+      resources:
+      - name: database-backup-hook
+        includedNamespaces:
+        - production
+        labelSelector:
+          matchLabels:
+            app: database
+        pre:
+        - exec:
+            command:
+            - /bin/bash
+            - -c
+            - "pg_dump -U postgres > /backup/pre-backup.sql"
+            timeout: 10m
+        post:
+        - exec:
+            command:
+            - /bin/bash
+            - -c
+            - "rm -f /backup/pre-backup.sql"
+            timeout: 5m
+
+---
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: incremental-backup
+  namespace: velero
+  labels:
+    backup-type: incremental
+    managed-by: multi-cloud-dr
+spec:
+  schedule: "*/5 * * * *"  # Every 5 minutes
+  template:
+    metadata:
+      labels:
+        backup-type: incremental
+    includedNamespaces:
+    - production
+    - staging
+    includeClusterResources: false
+    snapshotVolumes: true
+    ttl: 168h  # 7 days
+    storageLocation: default
+    volumeSnapshotLocations:
+    - default
+    defaultVolumesToRestic: true
+
+---
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: weekly-full-backup
+  namespace: velero
+  labels:
+    backup-type: full
+    retention: long-term
+    managed-by: multi-cloud-dr
+spec:
+  schedule: "0 3 * * 0"  # Weekly on Sunday at 3 AM UTC
+  template:
+    metadata:
+      labels:
+        backup-type: full
+        retention: long-term
+    includedNamespaces:
+    - "*"
+    includeClusterResources: true
+    snapshotVolumes: true
+    ttl: 8760h  # 365 days
+    storageLocation: long-term
+    volumeSnapshotLocations:
+    - default
